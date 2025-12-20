@@ -1,173 +1,283 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <title>نظام إدارة علاقات العملاء (CRM)</title>
-    <style>
-        body { font-family: Arial, sans-serif; direction: rtl; margin: 0; background-color: #f4f4f4; }
-        h2 { color: #2c3e50; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: #fff; }
-        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
-        th { background-color: #3498db; color: white; }
-        input, select, button { margin: 5px; padding: 5px; }
-        .section { margin-bottom: 50px; background: #eaeaea; padding: 20px; border-radius: 8px; }
-        .form-group { margin-bottom: 10px; }
-        .report { background: #dff0d8; padding: 15px; border-radius: 8px; }
-        header { 
-            text-align:center; 
-            position:fixed; 
-            top:0; right:0; left:0; 
-            background:#f4f4f4; 
-            padding:15px; 
-            box-shadow:0 2px 5px rgba(0,0,0,0.2); 
-            z-index:1000;
-        }
-        body { margin-top: 180px; }
-    </style>
+  <meta charset="UTF-8">
+  <title>نظام إدارة علاقات العملاء (CRM)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; direction: rtl; margin: 0; background-color: #f4f4f4; }
+    h2 { color: #2c3e50; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: #fff; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background-color: #3498db; color: white; }
+    input, select, button { margin: 5px; padding: 6px 10px; }
+    .section { margin: 20px; background: #eaeaea; padding: 20px; border-radius: 8px; }
+    .form-group { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .report { background: #dff0d8; padding: 15px; border-radius: 8px; }
+    header {
+      text-align:center; position:sticky; top:0; background:#f4f4f4;
+      padding:15px; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:100;
+    }
+    .btn { background:#2c3e50; color:#fff; border:none; border-radius:4px; cursor:pointer; }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .del { background:#e74c3c; }
+  </style>
 </head>
 <body>
 
 <header>
-    <h1 style="color:#2c3e50; margin:0;">مؤسسة العواضي للتجارة</h1>
-    <h3 style="color:#555; margin:0;">صنعاء - دار سلم</h3>
-    <hr style="margin-top:15px;">
-    <h2 style="color:#2c3e50;">نظام إدارة علاقات العملاء (CRM)</h2>
+  <h1 style="margin:0;">مؤسسة العواضي للتجارة</h1>
+  <h3 style="margin:0;color:#555;">صنعاء - دار سلم</h3>
+  <hr style="margin-top:15px;">
+  <h2 style="margin:0;">نظام إدارة علاقات العملاء (CRM)</h2>
 </header>
 
 <!-- جدول العملاء -->
-<div class="section">
-    <h2>جدول العملاء</h2>
-    <div class="form-group">
-        <input type="text" id="clientId" placeholder="رقم العميل">
-        <input type="text" id="clientName" placeholder="اسم العميل">
-        <input type="text" id="clientPhone" placeholder="الجوال">
-        <input type="text" id="clientAddress" placeholder="العنوان">
-        <input type="email" id="clientEmail" placeholder="البريد">
-        <input type="text" id="clientNotes" placeholder="ملاحظات">
-        <button onclick="addClient()">إضافة</button>
-    </div>
-    <table id="clientsTable">
-        <thead>
-            <tr>
-                <th>رقم العميل</th><th>اسم العميل</th><th>الجوال</th><th>العنوان</th><th>البريد</th><th>ملاحظات</th><th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+<div class="section" id="clientsSection">
+  <h2>جدول العملاء</h2>
+  <div class="form-group">
+    <input type="text" id="clientId" placeholder="رقم العميل">
+    <input type="text" id="clientName" placeholder="اسم العميل">
+    <input type="text" id="clientPhone" placeholder="الجوال">
+    <input type="text" id="clientAddress" placeholder="العنوان">
+    <input type="email" id="clientEmail" placeholder="البريد">
+    <input type="text" id="clientNotes" placeholder="ملاحظات">
+    <button class="btn" id="addClientBtn">إضافة</button>
+  </div>
+  <table id="clientsTable">
+    <thead>
+      <tr>
+        <th>رقم العميل</th><th>اسم العميل</th><th>الجوال</th><th>العنوان</th><th>البريد</th><th>ملاحظات</th><th>إجراء</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
 <!-- جدول الزيارات -->
-<div class="section">
-    <h2>جدول الزيارات</h2>
-    <div class="form-group">
-        <input type="text" id="visitId" placeholder="رقم الزيارة">
-        <input type="date" id="visitDate">
-        <input type="text" id="visitClient" placeholder="العميل">
-        <input type="text" id="visitType" placeholder="نوع الزيارة">
-        <input type="text" id="visitResult" placeholder="نتيجة الزيارة">
-        <input type="text" id="visitOrder" placeholder="رقم الطلب">
-        <input type="text" id="visitNotes" placeholder="ملاحظات">
-        <button onclick="addVisit()">إضافة</button>
-    </div>
-    <table id="visitsTable">
-        <thead>
-            <tr>
-                <th>رقم الزيارة</th><th>التاريخ</th><th>العميل</th><th>نوع الزيارة</th><th>نتيجة الزيارة</th><th>رقم الطلب</th><th>ملاحظات</th><th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+<div class="section" id="visitsSection">
+  <h2>جدول الزيارات</h2>
+  <div class="form-group">
+    <input type="text" id="visitId" placeholder="رقم الزيارة">
+    <input type="date" id="visitDate">
+    <input type="text" id="visitClient" placeholder="العميل">
+    <input type="text" id="visitType" placeholder="نوع الزيارة">
+    <input type="text" id="visitResult" placeholder="نتيجة الزيارة">
+    <input type="text" id="visitOrder" placeholder="رقم الطلب">
+    <input type="text" id="visitNotes" placeholder="ملاحظات">
+    <button class="btn" id="addVisitBtn">إضافة</button>
+  </div>
+  <table id="visitsTable">
+    <thead>
+      <tr>
+        <th>رقم الزيارة</th><th>التاريخ</th><th>العميل</th><th>نوع الزيارة</th><th>نتيجة الزيارة</th><th>رقم الطلب</th><th>ملاحظات</th><th>إجراء</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
 <!-- جدول الطلبات -->
-<div class="section">
-    <h2>جدول الطلبات</h2>
-    <div class="form-group">
-        <input type="text" id="orderId" placeholder="رقم الطلب">
-        <input type="date" id="orderDate">
-        <input type="text" id="orderClient" placeholder="العميل">
-        <input type="text" id="orderStatus" placeholder="حالة الطلب">
-        <input type="number" id="orderAmount" placeholder="مبلغ الطلب">
-        <input type="text" id="paymentType" placeholder="نوع السداد">
-        <input type="date" id="dueDate">
-        <input type="number" id="paidAmount" placeholder="المبلغ المسدد">
-        <input type="number" id="remainingAmount" placeholder="المتبقي">
-        <button onclick="addOrder()">إضافة</button>
-    </div>
-    <table id="ordersTable">
-        <thead>
-            <tr>
-                <th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>حالة الطلب</th><th>مبلغ الطلب</th><th>نوع السداد</th><th>تاريخ الاستحقاق</th><th>المسدد</th><th>المتبقي</th><th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+<div class="section" id="ordersSection">
+  <h2>جدول الطلبات</h2>
+  <div class="form-group">
+    <input type="text" id="orderId" placeholder="رقم الطلب">
+    <input type="date" id="orderDate">
+    <input type="text" id="orderClient" placeholder="العميل">
+    <input type="text" id="orderStatus" placeholder="حالة الطلب">
+    <input type="number" id="orderAmount" placeholder="مبلغ الطلب" step="0.01">
+    <input type="text" id="paymentType" placeholder="نوع السداد">
+    <input type="date" id="dueDate">
+    <input type="number" id="paidAmount" placeholder="المبلغ المسدد" step="0.01">
+    <input type="number" id="remainingAmount" placeholder="المتبقي" step="0.01">
+    <button class="btn" id="addOrderBtn">إضافة</button>
+  </div>
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>حالة الطلب</th><th>مبلغ الطلب</th><th>نوع السداد</th><th>تاريخ الاستحقاق</th><th>المسدد</th><th>المتبقي</th><th>إجراء</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
 <!-- جدول التفاصيل -->
-<div class="section">
-    <h2>تفاصيل الطلب</h2>
-    <div class="form-group">
-        <input type="text" id="detailOrderId" placeholder="رقم الطلب">
-        <input type="text" id="itemName" placeholder="اسم الصنف">
-        <input type="number" id="itemQty" placeholder="الكمية">
-        <input type="number" id="itemPrice" placeholder="السعر">
-        <button onclick="addDetail()">إضافة</button>
-    </div>
-    <table id="detailsTable">
-        <thead>
-            <tr>
-                <th>رقم الطلب</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+<div class="section" id="detailsSection">
+  <h2>تفاصيل الطلب</h2>
+  <div class="form-group">
+    <input type="text" id="detailOrderId" placeholder="رقم الطلب">
+    <input type="text" id="itemName" placeholder="اسم الصنف">
+    <input type="number" id="itemQty" placeholder="الكمية" step="1">
+    <input type="number" id="itemPrice" placeholder="السعر" step="0.01">
+    <button class="btn" id="addDetailBtn">إضافة</button>
+  </div>
+  <table id="detailsTable">
+    <thead>
+      <tr>
+        <th>رقم الطلب</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>إجراء</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 </div>
 
 <script>
-    window.onload = function() {
-        loadData("clients","clientsTable",addClientToTable);
-        loadData("visits","visitsTable",addVisitToTable);
-        loadData("orders","ordersTable",addOrderToTable);
-        loadData("details","detailsTable",addDetailToTable);
-    }
+  // أدوات مشتركة
+  function getData(key){ return JSON.parse(localStorage.getItem(key)) || []; }
+  function setData(key, arr){ localStorage.setItem(key, JSON.stringify(arr)); }
 
-    function loadData(key, tableId, addFunc){
-        let data = JSON.parse(localStorage.getItem(key)) || [];
-        document.getElementById(tableId).getElementsByTagName('tbody')[0].innerHTML="";
-        data.forEach(item => addFunc(item));
-    }
+  function renderTable(tableId, items, renderRowFn){
+    const tbody = document.getElementById(tableId).querySelector('tbody');
+    tbody.innerHTML = "";
+    items.forEach(item => renderRowFn(tbody, item));
+  }
 
-    function saveData(key,item){
-        let data = JSON.parse(localStorage.getItem(key)) || [];
-        data.push(item);
-        localStorage.setItem(key, JSON.stringify(data));
-    }
+  // تحميل أولي
+  document.addEventListener('DOMContentLoaded', () => {
+    renderTable('clientsTable', getData('clients'), renderClientRow);
+    renderTable('visitsTable',  getData('visits'),  renderVisitRow);
+    renderTable('ordersTable',  getData('orders'),  renderOrderRow);
+    renderTable('detailsTable', getData('details'), renderDetailRow);
 
-    function deleteData(key,id,tableId,addFunc){
-        let data = JSON.parse(localStorage.getItem(key)) || [];
-        data = data.filter(c => c.id !== id);
-        localStorage.setItem(key, JSON.stringify(data));
-        document.getElementById(tableId).getElementsByTagName('tbody')[0].innerHTML="";
-        data.forEach(item => addFunc(item));
-    }
+    // ربط الأزرار
+    document.getElementById('addClientBtn').addEventListener('click', addClient);
+    document.getElementById('addVisitBtn').addEventListener('click', addVisit);
+    document.getElementById('addOrderBtn').addEventListener('click', addOrder);
+    document.getElementById('addDetailBtn').addEventListener('click', addDetail);
+  });
 
-    // العملاء
-    function addClient(){
-        let client = {
-            id: clientId.value, name: clientName.value, phone: clientPhone.value,
-            address: clientAddress.value, email: clientEmail.value, notes: clientNotes.value
-        };
-        saveData("clients",client);
-        addClientToTable(client);
-        ["clientId","clientName","clientPhone","clientAddress","clientEmail","clientNotes"].forEach(id=>document.getElementById(id).value="");
-    }
-    function addClientToTable(client){
-        let row = document.getElementById("clientsTable").getElementsByTagName('tbody')[0].insertRow();
-        row.insertCell().innerText=client.id;
-        row.insertCell().innerText=client.name;
-        row.insertCell().innerText=client.phone;
-        row.insertCell().innerText=client.address;
-        row.insertCell().innerText=client.email;
-        row.insertCell().innerText=client.notes;
-        row.insertCell().innerHTML='<button onclick="deleteData(\'clients\',\''+client.id+'\',\'clientsTable\',addClientToTable)">🗑️
+  // حذف عام
+  function deleteById(key, id, tableId, renderRowFn){
+    const items = getData(key).filter(x => String(x.id) !== String(id));
+    setData(key, items);
+    renderTable(tableId, items, renderRowFn);
+  }
+
+  // العملاء
+  function addClient(){
+    const client = {
+      id: document.getElementById('clientId').value.trim(),
+      name: document.getElementById('clientName').value.trim(),
+      phone: document.getElementById('clientPhone').value.trim(),
+      address: document.getElementById('clientAddress').value.trim(),
+      email: document.getElementById('clientEmail').value.trim(),
+      notes: document.getElementById('clientNotes').value.trim()
+    };
+    if(!client.id || !client.name) return; // تحقق بسيط
+    const items = getData('clients'); items.push(client); setData('clients', items);
+    renderTable('clientsTable', items, renderClientRow);
+    ['clientId','clientName','clientPhone','clientAddress','clientEmail','clientNotes'].forEach(id => document.getElementById(id).value = "");
+  }
+  function renderClientRow(tbody, client){
+    const row = tbody.insertRow();
+    row.insertCell().innerText = client.id;
+    row.insertCell().innerText = client.name;
+    row.insertCell().innerText = client.phone;
+    row.insertCell().innerText = client.address;
+    row.insertCell().innerText = client.email;
+    row.insertCell().innerText = client.notes;
+    const act = row.insertCell();
+    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
+    b.addEventListener('click', () => deleteById('clients', client.id, 'clientsTable', renderClientRow));
+    act.appendChild(b);
+  }
+
+  // الزيارات
+  function addVisit(){
+    const visit = {
+      id: document.getElementById('visitId').value.trim(),
+      date: document.getElementById('visitDate').value,
+      client: document.getElementById('visitClient').value.trim(),
+      type: document.getElementById('visitType').value.trim(),
+      result: document.getElementById('visitResult').value.trim(),
+      order: document.getElementById('visitOrder').value.trim(),
+      notes: document.getElementById('visitNotes').value.trim()
+    };
+    if(!visit.id || !visit.date) return;
+    const items = getData('visits'); items.push(visit); setData('visits', items);
+    renderTable('visitsTable', items, renderVisitRow);
+    ['visitId','visitDate','visitClient','visitType','visitResult','visitOrder','visitNotes'].forEach(id => document.getElementById(id).value = "");
+  }
+  function renderVisitRow(tbody, visit){
+    const row = tbody.insertRow();
+    row.insertCell().innerText = visit.id;
+    row.insertCell().innerText = visit.date;
+    row.insertCell().innerText = visit.client;
+    row.insertCell().innerText = visit.type;
+    row.insertCell().innerText = visit.result;
+    row.insertCell().innerText = visit.order;
+    row.insertCell().innerText = visit.notes;
+    const act = row.insertCell();
+    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
+    b.addEventListener('click', () => deleteById('visits', visit.id, 'visitsTable', renderVisitRow));
+    act.appendChild(b);
+  }
+
+  // الطلبات
+  function addOrder(){
+    const order = {
+      id: document.getElementById('orderId').value.trim(),
+      date: document.getElementById('orderDate').value,
+      client: document.getElementById('orderClient').value.trim(),
+      status: document.getElementById('orderStatus').value.trim(),
+      amount: Number(document.getElementById('orderAmount').value || 0),
+      payment: document.getElementById('paymentType').value.trim(),
+      due: document.getElementById('dueDate').value,
+      paid: Number(document.getElementById('paidAmount').value || 0),
+      remaining: Number(document.getElementById('remainingAmount').value || 0)
+    };
+    if(!order.id || !order.date) return;
+    const items = getData('orders'); items.push(order); setData('orders', items);
+    renderTable('ordersTable', items, renderOrderRow);
+    ['orderId','orderDate','orderClient','orderStatus','orderAmount','paymentType','dueDate','paidAmount','remainingAmount'].forEach(id => document.getElementById(id).value = "");
+  }
+  function renderOrderRow(tbody, order){
+    const row = tbody.insertRow();
+    row.insertCell().innerText = order.id;
+    row.insertCell().innerText = order.date;
+    row.insertCell().innerText = order.client;
+    row.insertCell().innerText = order.status;
+    row.insertCell().innerText = order.amount;
+    row.insertCell().innerText = order.payment;
+    row.insertCell().innerText = order.due;
+    row.insertCell().innerText = order.paid;
+    row.insertCell().innerText = order.remaining;
+    const act = row.insertCell();
+    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
+    b.addEventListener('click', () => deleteById('orders', order.id, 'ordersTable', renderOrderRow));
+    act.appendChild(b);
+  }
+
+  // تفاصيل الطلب
+  function addDetail(){
+    const qty = Number(document.getElementById('itemQty').value || 0);
+    const price = Number(document.getElementById('itemPrice').value || 0);
+    const detail = {
+      id: document.getElementById('detailOrderId').value.trim(),
+      item: document.getElementById('itemName').value.trim(),
+      qty: qty,
+      price: price,
+      total: qty * price
+    };
+    if(!detail.id || !detail.item) return;
+    const items = getData('details'); items.push(detail); setData('details', items);
+    renderTable('detailsTable', items, renderDetailRow);
+    ['detailOrderId','itemName','itemQty','itemPrice'].forEach(id => document.getElementById(id).value = "");
+  }
+  function renderDetailRow(tbody, detail){
+    const row = tbody.insertRow();
+    row.insertCell().innerText = detail.id;
+    row.insertCell().innerText = detail.item;
+    row.insertCell().innerText = detail.qty;
+    row.insertCell().innerText = detail.price;
+    row.insertCell().innerText = detail.total;
+    const act = row.insertCell();
+    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
+    b.addEventListener('click', () => deleteById('details', detail.id, 'detailsTable', renderDetailRow));
+    act.appendChild(b);
+  }
+</script>
+
+</body>
+</html>
