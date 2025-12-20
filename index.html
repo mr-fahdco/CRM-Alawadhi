@@ -55,101 +55,69 @@
     </table>
 </div>
 
-<div class="section">
-    <h2>جدول الزيارات</h2>
-    <div class="form-group">
-        <input type="text" id="visitId" placeholder="رقم الزيارة">
-        <input type="date" id="visitDate">
-        <input type="text" id="visitClient" placeholder="العميل">
-        <input type="text" id="visitType" placeholder="نوع الزيارة">
-        <input type="text" id="visitResult" placeholder="نتيجة الزيارة">
-        <input type="text" id="visitOrder" placeholder="رقم الطلب">
-        <input type="text" id="visitNotes" placeholder="ملاحظات">
-        <button onclick="addVisit()">إضافة</button>
-    </div>
-    <table id="visitsTable">
-        <thead>
-            <tr>
-                <th>رقم الزيارة</th><th>التاريخ</th><th>العميل</th><th>نوع الزيارة</th><th>نتيجة الزيارة</th><th>رقم الطلب</th><th>ملاحظات</th><th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
-
-<div class="section">
-    <h2>جدول الطلبات</h2>
-    <div class="form-group">
-        <input type="text" id="orderId" placeholder="رقم الطلب">
-        <input type="date" id="orderDate">
-        <input type="text" id="orderClient" placeholder="العميل">
-        <input type="text" id="orderStatus" placeholder="حالة الطلب">
-        <input type="number" id="orderAmount" placeholder="مبلغ الطلب">
-        <input type="text" id="paymentType" placeholder="نوع السداد">
-        <input type="date" id="dueDate">
-        <input type="number" id="paidAmount" placeholder="المبلغ المسدد">
-        <input type="number" id="remainingAmount" placeholder="المتبقي">
-        <button onclick="addOrder()">إضافة</button>
-    </div>
-    <table id="ordersTable">
-        <thead>
-            <tr>
-                <th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>حالة الطلب</th><th>مبلغ الطلب</th><th>نوع السداد</th><th>تاريخ الاستحقاق</th><th>المسدد</th><th>المتبقي</th><th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
-
-<div class="section">
-    <h2>تفاصيل الطلب</h2>
-    <div class="form-group">
-        <input type="text" id="detailOrderId" placeholder="رقم الطلب">
-        <input type="text" id="itemName" placeholder="اسم الصنف">
-        <input type="number" id="itemQty" placeholder="الكمية">
-        <input type="number" id="itemPrice" placeholder="السعر">
-        <button onclick="addDetail()">إضافة</button>
-    </div>
-    <table id="detailsTable">
-        <thead>
-            <tr>
-                <th>رقم الطلب</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
-
 <div class="section report">
     <h2>📊 شاشة التقارير</h2>
     <p>سيتم عرض التقارير هنا لاحقًا (مثل إجمالي المبيعات حسب العميل، الطلبات حسب الحالة، الزيارات حسب التاريخ).</p>
 </div>
 
 <script>
+    // تحميل البيانات عند فتح الصفحة
+    window.onload = function() {
+        let clients = JSON.parse(localStorage.getItem("clients")) || [];
+        clients.forEach(client => {
+            addClientToTable(client);
+        });
+    }
+
     function addClient() {
+        let client = {
+            id: document.getElementById("clientId").value,
+            name: document.getElementById("clientName").value,
+            phone: document.getElementById("clientPhone").value,
+            address: document.getElementById("clientAddress").value,
+            email: document.getElementById("clientEmail").value,
+            notes: document.getElementById("clientNotes").value
+        };
+
+        // حفظ في LocalStorage
+        let clients = JSON.parse(localStorage.getItem("clients")) || [];
+        clients.push(client);
+        localStorage.setItem("clients", JSON.stringify(clients));
+
+        // إضافة للجدول مباشرة
+        addClientToTable(client);
+
+        // تفريغ الحقول بعد الإضافة
+        ["clientId","clientName","clientPhone","clientAddress","clientEmail","clientNotes"].forEach(id=>{
+            document.getElementById(id).value="";
+        });
+    }
+
+    function addClientToTable(client) {
         let table = document.getElementById("clientsTable").getElementsByTagName('tbody')[0];
         let row = table.insertRow();
-        ["clientId", "clientName", "clientPhone", "clientAddress", "clientEmail", "clientNotes"].forEach(id => {
-            let cell = row.insertCell();
-            cell.innerText = document.getElementById(id).value;
-        });
+        row.insertCell().innerText = client.id;
+        row.insertCell().innerText = client.name;
+        row.insertCell().innerText = client.phone;
+        row.insertCell().innerText = client.address;
+        row.insertCell().innerText = client.email;
+        row.insertCell().innerText = client.notes;
+
         let action = row.insertCell();
-        action.innerHTML = '<button onclick="this.parentElement.parentElement.remove()">🗑️</button>';
+        action.innerHTML = '<button onclick="deleteClient(\''+client.id+'\')">🗑️</button>';
     }
 
-    function addVisit() {
-        let table = document.getElementById("visitsTable").getElementsByTagName('tbody')[0];
-        let row = table.insertRow();
-        ["visitId", "visitDate", "visitClient", "visitType", "visitResult", "visitOrder", "visitNotes"].forEach(id => {
-            let cell = row.insertCell();
-            cell.innerText = document.getElementById(id).value;
-        });
-        let action = row.insertCell();
-        action.innerHTML = '<button onclick="this.parentElement.parentElement.remove()">🗑️</button>';
-    }
+    function deleteClient(id) {
+        // حذف من LocalStorage
+        let clients = JSON.parse(localStorage.getItem("clients")) || [];
+        clients = clients.filter(c => c.id !== id);
+        localStorage.setItem("clients", JSON.stringify(clients));
 
-    function addOrder() {
-        let table = document.getElementById("ordersTable").getElementsByTagName('tbody')[0];
-        let row = table.insertRow();
-        ["orderId", "orderDate", "orderClient", "orderStatus", "orderAmount", "paymentType", "dueDate", "paidAmount", "remainingAmount"].forEach(id => {
-            let cell = row.insertCell();
+        // إعادة تحميل الجدول
+        document.getElementById("clientsTable").getElementsByTagName('tbody')[0].innerHTML = "";
+        clients.forEach(client => addClientToTable(client));
+    }
+</script>
+
+</body>
+</html>
