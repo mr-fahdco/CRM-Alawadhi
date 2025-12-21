@@ -1,283 +1,388 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <title>نظام إدارة علاقات العملاء (CRM)</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تطبيق الفهرس | Help</title>
   <style>
-    body { font-family: Arial, sans-serif; direction: rtl; margin: 0; background-color: #f4f4f4; }
-    h2 { color: #2c3e50; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: #fff; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
-    th { background-color: #3498db; color: white; }
-    input, select, button { margin: 5px; padding: 6px 10px; }
-    .section { margin: 20px; background: #eaeaea; padding: 20px; border-radius: 8px; }
-    .form-group { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
-    .report { background: #dff0d8; padding: 15px; border-radius: 8px; }
-    header {
-      text-align:center; position:sticky; top:0; background:#f4f4f4;
-      padding:15px; box-shadow:0 2px 5px rgba(0,0,0,0.2); z-index:100;
+    :root{
+      --bg: #0f172a;         /* خلفية داكنة */
+      --panel: #111827;      /* لوح جانبي */
+      --card: #111827;       /* بطاقات */
+      --text: #e5e7eb;       /* نص فاتح */
+      --muted: #9ca3af;      /* نص ثانوي */
+      --accent: #38bdf8;     /* لون تمييز */
+      --border: #1f2937;     /* حدود خفيفة */
+      --hover: #0b152d;      /* تحويم */
     }
-    .btn { background:#2c3e50; color:#fff; border:none; border-radius:4px; cursor:pointer; }
-    .btn:disabled { opacity:.6; cursor:not-allowed; }
-    .del { background:#e74c3c; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      font-family: "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    /* تخطيط عام: يمين فهرس | يسار محتوى */
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 0;
+      height: 100vh;
+    }
+
+    /* فهرس يميني */
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      overflow: auto;
+      padding: 12px 10px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h1 {
+      font-size: 16px;
+      margin: 0;
+    }
+    .search {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .search input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1224;
+      color: var(--text);
+      outline: none;
+    }
+    .search input::placeholder { color: var(--muted); }
+
+    /* عناصر الشجرة */
+    .tree {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 100px;
+    }
+    .tree li {
+      margin: 2px 0;
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .tree-item:hover {
+      background: var(--hover);
+      border-color: var(--border);
+    }
+    .tree-item.active {
+      background: rgba(56,189,248,0.15);
+      border-color: var(--accent);
+    }
+
+    .toggle {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: #0b1224;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: bold;
+      user-select: none;
+    }
+    .toggle:hover { color: var(--accent); }
+
+    .children {
+      list-style: none;
+      padding-right: 26px;
+      margin: 6px 0 6px;
+      display: none;
+    }
+    .children.open { display: block; }
+
+    .label {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* منطقة المحتوى */
+    .content {
+      background: #0b152d;
+      padding: 18px 18px 80px;
+      overflow: auto;
+    }
+    .content .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .content h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .content .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .content .body {
+      line-height: 1.8;
+    }
+    .kbd {
+      display: inline-block;
+      background: #0b1224;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+
+    /* استجابة للشاشات الصغيرة */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        height: 46vh;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .content {
+        height: 54vh;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="layout">
+    <!-- الجهة اليمنى: شجرة الفهرس -->
+    <aside class="sidebar" aria-label="فهرس">
+      <div class="sidebar-header">
+        <h1>الفهرس</h1>
+      </div>
 
-<header>
-  <h1 style="margin:0;">مؤسسة العواضي للتجارة</h1>
-  <h3 style="margin:0;color:#555;">صنعاء - دار سلم</h3>
-  <hr style="margin-top:15px;">
-  <h2 style="margin:0;">نظام إدارة علاقات العملاء (CRM)</h2>
-</header>
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="ابحث في الفهرس..." aria-label="بحث" />
+      </div>
 
-<!-- جدول العملاء -->
-<div class="section" id="clientsSection">
-  <h2>جدول العملاء</h2>
-  <div class="form-group">
-    <input type="text" id="clientId" placeholder="رقم العميل">
-    <input type="text" id="clientName" placeholder="اسم العميل">
-    <input type="text" id="clientPhone" placeholder="الجوال">
-    <input type="text" id="clientAddress" placeholder="العنوان">
-    <input type="email" id="clientEmail" placeholder="البريد">
-    <input type="text" id="clientNotes" placeholder="ملاحظات">
-    <button class="btn" id="addClientBtn">إضافة</button>
+      <ul class="tree" id="treeRoot">
+        <!-- قسم: قواعد البيانات -->
+        <li>
+          <div class="tree-item">
+            <span class="toggle" data-toggle="db">+</span>
+            <span class="label">قواعد البيانات</span>
+            <span class="hint">مفاهيم وأمثلة</span>
+          </div>
+          <ul class="children" id="group-db">
+            <li>
+              <a class="tree-item" href="#" data-id="db-tables">
+                <span class="label">ما هي الجداول؟</span>
+              </a>
+            </li>
+            <li>
+              <a class="tree-item" href="#" data-id="db-indexes">
+                <span class="label">ما هي الفهارس (Index)؟</span>
+              </a>
+            </li>
+            <li>
+              <a class="tree-item" href="#" data-id="db-relations">
+                <span class="label">العلاقات بين الجداول</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- قسم: SQL أوامر -->
+        <li>
+          <div class="tree-item">
+            <span class="toggle" data-toggle="sql">+</span>
+            <span class="label">أوامر SQL</span>
+            <span class="hint">أساسيات</span>
+          </div>
+          <ul class="children" id="group-sql">
+            <li>
+              <a class="tree-item" href="#" data-id="sql-select-star">
+                <span class="label">SELECT *</span>
+              </a>
+            </li>
+            <li>
+              <a class="tree-item" href="#" data-id="sql-distinct">
+                <span class="label">SELECT DISTINCT</span>
+              </a>
+            </li>
+            <li>
+              <a class="tree-item" href="#" data-id="sql-where">
+                <span class="label">WHERE و الشروط</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- الجهة اليسرى: المحتوى -->
+    <main class="content" aria-live="polite">
+      <div class="card">
+        <h2 id="contentTitle">مرحباً بك</h2>
+        <div class="meta" id="contentMeta">اختر عنصراً من الفهرس يميناً لعرض محتواه هنا.</div>
+        <div class="body" id="contentBody">
+          هذا التطبيق يعرض شجرة فهرس في الجهة اليمنى، والمعلومات المرتبطة في الجهة اليسرى. انقر على أي بند لعرض تفاصيله.
+        </div>
+      </div>
+    </main>
   </div>
-  <table id="clientsTable">
-    <thead>
-      <tr>
-        <th>رقم العميل</th><th>اسم العميل</th><th>الجوال</th><th>العنوان</th><th>البريد</th><th>ملاحظات</th><th>إجراء</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-</div>
 
-<!-- جدول الزيارات -->
-<div class="section" id="visitsSection">
-  <h2>جدول الزيارات</h2>
-  <div class="form-group">
-    <input type="text" id="visitId" placeholder="رقم الزيارة">
-    <input type="date" id="visitDate">
-    <input type="text" id="visitClient" placeholder="العميل">
-    <input type="text" id="visitType" placeholder="نوع الزيارة">
-    <input type="text" id="visitResult" placeholder="نتيجة الزيارة">
-    <input type="text" id="visitOrder" placeholder="رقم الطلب">
-    <input type="text" id="visitNotes" placeholder="ملاحظات">
-    <button class="btn" id="addVisitBtn">إضافة</button>
-  </div>
-  <table id="visitsTable">
-    <thead>
-      <tr>
-        <th>رقم الزيارة</th><th>التاريخ</th><th>العميل</th><th>نوع الزيارة</th><th>نتيجة الزيارة</th><th>رقم الطلب</th><th>ملاحظات</th><th>إجراء</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-</div>
-
-<!-- جدول الطلبات -->
-<div class="section" id="ordersSection">
-  <h2>جدول الطلبات</h2>
-  <div class="form-group">
-    <input type="text" id="orderId" placeholder="رقم الطلب">
-    <input type="date" id="orderDate">
-    <input type="text" id="orderClient" placeholder="العميل">
-    <input type="text" id="orderStatus" placeholder="حالة الطلب">
-    <input type="number" id="orderAmount" placeholder="مبلغ الطلب" step="0.01">
-    <input type="text" id="paymentType" placeholder="نوع السداد">
-    <input type="date" id="dueDate">
-    <input type="number" id="paidAmount" placeholder="المبلغ المسدد" step="0.01">
-    <input type="number" id="remainingAmount" placeholder="المتبقي" step="0.01">
-    <button class="btn" id="addOrderBtn">إضافة</button>
-  </div>
-  <table id="ordersTable">
-    <thead>
-      <tr>
-        <th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>حالة الطلب</th><th>مبلغ الطلب</th><th>نوع السداد</th><th>تاريخ الاستحقاق</th><th>المسدد</th><th>المتبقي</th><th>إجراء</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-</div>
-
-<!-- جدول التفاصيل -->
-<div class="section" id="detailsSection">
-  <h2>تفاصيل الطلب</h2>
-  <div class="form-group">
-    <input type="text" id="detailOrderId" placeholder="رقم الطلب">
-    <input type="text" id="itemName" placeholder="اسم الصنف">
-    <input type="number" id="itemQty" placeholder="الكمية" step="1">
-    <input type="number" id="itemPrice" placeholder="السعر" step="0.01">
-    <button class="btn" id="addDetailBtn">إضافة</button>
-  </div>
-  <table id="detailsTable">
-    <thead>
-      <tr>
-        <th>رقم الطلب</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>إجراء</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-</div>
-
-<script>
-  // أدوات مشتركة
-  function getData(key){ return JSON.parse(localStorage.getItem(key)) || []; }
-  function setData(key, arr){ localStorage.setItem(key, JSON.stringify(arr)); }
-
-  function renderTable(tableId, items, renderRowFn){
-    const tbody = document.getElementById(tableId).querySelector('tbody');
-    tbody.innerHTML = "";
-    items.forEach(item => renderRowFn(tbody, item));
-  }
-
-  // تحميل أولي
-  document.addEventListener('DOMContentLoaded', () => {
-    renderTable('clientsTable', getData('clients'), renderClientRow);
-    renderTable('visitsTable',  getData('visits'),  renderVisitRow);
-    renderTable('ordersTable',  getData('orders'),  renderOrderRow);
-    renderTable('detailsTable', getData('details'), renderDetailRow);
-
-    // ربط الأزرار
-    document.getElementById('addClientBtn').addEventListener('click', addClient);
-    document.getElementById('addVisitBtn').addEventListener('click', addVisit);
-    document.getElementById('addOrderBtn').addEventListener('click', addOrder);
-    document.getElementById('addDetailBtn').addEventListener('click', addDetail);
-  });
-
-  // حذف عام
-  function deleteById(key, id, tableId, renderRowFn){
-    const items = getData(key).filter(x => String(x.id) !== String(id));
-    setData(key, items);
-    renderTable(tableId, items, renderRowFn);
-  }
-
-  // العملاء
-  function addClient(){
-    const client = {
-      id: document.getElementById('clientId').value.trim(),
-      name: document.getElementById('clientName').value.trim(),
-      phone: document.getElementById('clientPhone').value.trim(),
-      address: document.getElementById('clientAddress').value.trim(),
-      email: document.getElementById('clientEmail').value.trim(),
-      notes: document.getElementById('clientNotes').value.trim()
+  <script>
+    // قاموس المحتوى: اربط كل data-id بمحتوى HTML
+    const CONTENT = {
+      "db-tables": {
+        title: "ما هي الجداول في قواعد البيانات؟",
+        meta: "المستوى: أساسي",
+        body: `
+          الجداول هي بنية منظمة تتكوّن من صفوف وأعمدة لتخزين بيانات مترابطة منطقيًا.
+          مثال: جدول العملاء يحتوي أعمدة مثل رقم العميل، الاسم، الهاتف؛ وصفوف تمثّل سجلات كل عميل.
+        `
+      },
+      "db-indexes": {
+        title: "ما هي الفهارس (Index)؟",
+        meta: "المستوى: أساسي",
+        body: `
+          الفهرس بنية بيانات تُسرّع البحث والاستعلام عبر تخزين قيم الأعمدة مع مواقعها.
+          يُحسّن الأداء خصوصًا للاستعلامات المتكررة على أعمدة الفرز والبحث.
+        `
+      },
+      "db-relations": {
+        title: "العلاقات بين الجداول",
+        meta: "المستوى: متوسط",
+        body: `
+          العلاقات تربط الجداول عبر مفاتيح (أساسية/خارجية) لتمثيل الترابط بين الكيانات.
+          مثال: جدول الطلبات يرتبط بجدول العملاء عبر رقم العميل (مفتاح خارجي).
+        `
+      },
+      "sql-select-star": {
+        title: "SELECT *",
+        meta: "المستوى: أساسي",
+        body: `
+          الأمر SELECT * يعيد جميع الأعمدة والصفوف من الجدول المحدّد.
+          استخدمه بحذر في الإنتاج لتقليل الحمل وجلب الأعمدة الضرورية فقط.
+          مثال:
+          <pre><code>SELECT * FROM Customers;</code></pre>
+        `
+      },
+      "sql-distinct": {
+        title: "SELECT DISTINCT",
+        meta: "المستوى: أساسي",
+        body: `
+          يُرجع القيم الفريدة فقط بدون تكرار.
+          مثال:
+          <pre><code>SELECT DISTINCT City FROM Customers;</code></pre>
+        `
+      },
+      "sql-where": {
+        title: "WHERE والشروط",
+        meta: "المستوى: أساسي",
+        body: `
+          تُستخدم WHERE لتصفية الصفوف بناءً على شرط.
+          مثال:
+          <pre><code>SELECT Name, Phone FROM Customers WHERE City = 'Aden';</code></pre>
+        `
+      }
     };
-    if(!client.id || !client.name) return; // تحقق بسيط
-    const items = getData('clients'); items.push(client); setData('clients', items);
-    renderTable('clientsTable', items, renderClientRow);
-    ['clientId','clientName','clientPhone','clientAddress','clientEmail','clientNotes'].forEach(id => document.getElementById(id).value = "");
-  }
-  function renderClientRow(tbody, client){
-    const row = tbody.insertRow();
-    row.insertCell().innerText = client.id;
-    row.insertCell().innerText = client.name;
-    row.insertCell().innerText = client.phone;
-    row.insertCell().innerText = client.address;
-    row.insertCell().innerText = client.email;
-    row.insertCell().innerText = client.notes;
-    const act = row.insertCell();
-    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
-    b.addEventListener('click', () => deleteById('clients', client.id, 'clientsTable', renderClientRow));
-    act.appendChild(b);
-  }
 
-  // الزيارات
-  function addVisit(){
-    const visit = {
-      id: document.getElementById('visitId').value.trim(),
-      date: document.getElementById('visitDate').value,
-      client: document.getElementById('visitClient').value.trim(),
-      type: document.getElementById('visitType').value.trim(),
-      result: document.getElementById('visitResult').value.trim(),
-      order: document.getElementById('visitOrder').value.trim(),
-      notes: document.getElementById('visitNotes').value.trim()
-    };
-    if(!visit.id || !visit.date) return;
-    const items = getData('visits'); items.push(visit); setData('visits', items);
-    renderTable('visitsTable', items, renderVisitRow);
-    ['visitId','visitDate','visitClient','visitType','visitResult','visitOrder','visitNotes'].forEach(id => document.getElementById(id).value = "");
-  }
-  function renderVisitRow(tbody, visit){
-    const row = tbody.insertRow();
-    row.insertCell().innerText = visit.id;
-    row.insertCell().innerText = visit.date;
-    row.insertCell().innerText = visit.client;
-    row.insertCell().innerText = visit.type;
-    row.insertCell().innerText = visit.result;
-    row.insertCell().innerText = visit.order;
-    row.insertCell().innerText = visit.notes;
-    const act = row.insertCell();
-    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
-    b.addEventListener('click', () => deleteById('visits', visit.id, 'visitsTable', renderVisitRow));
-    act.appendChild(b);
-  }
+    // عناصر DOM
+    const contentTitle = document.getElementById("contentTitle");
+    const contentMeta = document.getElementById("contentMeta");
+    const contentBody = document.getElementById("contentBody");
+    const searchInput = document.getElementById("searchInput");
 
-  // الطلبات
-  function addOrder(){
-    const order = {
-      id: document.getElementById('orderId').value.trim(),
-      date: document.getElementById('orderDate').value,
-      client: document.getElementById('orderClient').value.trim(),
-      status: document.getElementById('orderStatus').value.trim(),
-      amount: Number(document.getElementById('orderAmount').value || 0),
-      payment: document.getElementById('paymentType').value.trim(),
-      due: document.getElementById('dueDate').value,
-      paid: Number(document.getElementById('paidAmount').value || 0),
-      remaining: Number(document.getElementById('remainingAmount').value || 0)
-    };
-    if(!order.id || !order.date) return;
-    const items = getData('orders'); items.push(order); setData('orders', items);
-    renderTable('ordersTable', items, renderOrderRow);
-    ['orderId','orderDate','orderClient','orderStatus','orderAmount','paymentType','dueDate','paidAmount','remainingAmount'].forEach(id => document.getElementById(id).value = "");
-  }
-  function renderOrderRow(tbody, order){
-    const row = tbody.insertRow();
-    row.insertCell().innerText = order.id;
-    row.insertCell().innerText = order.date;
-    row.insertCell().innerText = order.client;
-    row.insertCell().innerText = order.status;
-    row.insertCell().innerText = order.amount;
-    row.insertCell().innerText = order.payment;
-    row.insertCell().innerText = order.due;
-    row.insertCell().innerText = order.paid;
-    row.insertCell().innerText = order.remaining;
-    const act = row.insertCell();
-    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
-    b.addEventListener('click', () => deleteById('orders', order.id, 'ordersTable', renderOrderRow));
-    act.appendChild(b);
-  }
+    // تبديل فتح/غلق مجموعات الشجرة
+    document.querySelectorAll(".toggle").forEach(t => {
+      t.addEventListener("click", (e) => {
+        const key = t.getAttribute("data-toggle");
+        const group = document.getElementById(`group-${key}`);
+        const open = group.classList.toggle("open");
+        t.textContent = open ? "−" : "+";
+      });
+    });
 
-  // تفاصيل الطلب
-  function addDetail(){
-    const qty = Number(document.getElementById('itemQty').value || 0);
-    const price = Number(document.getElementById('itemPrice').value || 0);
-    const detail = {
-      id: document.getElementById('detailOrderId').value.trim(),
-      item: document.getElementById('itemName').value.trim(),
-      qty: qty,
-      price: price,
-      total: qty * price
-    };
-    if(!detail.id || !detail.item) return;
-    const items = getData('details'); items.push(detail); setData('details', items);
-    renderTable('detailsTable', items, renderDetailRow);
-    ['detailOrderId','itemName','itemQty','itemPrice'].forEach(id => document.getElementById(id).value = "");
-  }
-  function renderDetailRow(tbody, detail){
-    const row = tbody.insertRow();
-    row.insertCell().innerText = detail.id;
-    row.insertCell().innerText = detail.item;
-    row.insertCell().innerText = detail.qty;
-    row.insertCell().innerText = detail.price;
-    row.insertCell().innerText = detail.total;
-    const act = row.insertCell();
-    const b = document.createElement('button'); b.className='btn del'; b.textContent='حذف';
-    b.addEventListener('click', () => deleteById('details', detail.id, 'detailsTable', renderDetailRow));
-    act.appendChild(b);
-  }
-</script>
+    // تحميل المحتوى عند النقر
+    function setActiveItem(el) {
+      document.querySelectorAll(".tree-item").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
+    }
 
+    document.querySelectorAll('.tree a.tree-item[data-id]').forEach(item => {
+      item.addEventListener("click", (e) => {
+        e.preventDefault();
+        const id = item.getAttribute("data-id");
+        const data = CONTENT[id];
+        if (!data) return;
+
+        contentTitle.textContent = data.title;
+        contentMeta.textContent = data.meta || "";
+        contentBody.innerHTML = data.body;
+        setActiveItem(item);
+
+        // حفظ آخر عنصر زاره المستخدم
+        try { localStorage.setItem("lastId", id); } catch {}
+      });
+    });
+
+    // بحث بسيط في الفهرس
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.tree a.tree-item[data-id] .label').forEach(label => {
+        const li = label.closest("li");
+        const match = label.textContent.toLowerCase().includes(q);
+        li.style.display = match ? "" : "none";
+      });
+    });
+
+    // استعادة آخر عنصر
+    (function restoreLast(){
+      try {
+        const lastId = localStorage.getItem("lastId");
+        if (lastId) {
+          const link = document.querySelector(`a.tree-item[data-id="${lastId}"]`);
+          // افتح المجموعة المحتوية
+          const parentChildren = link && link.closest(".children");
+          if (parentChildren) {
+            parentChildren.classList.add("open");
+            const toggler = parentChildren.previousElementSibling?.querySelector(".toggle");
+            if (toggler) toggler.textContent = "−";
+          }
+          link?.click();
+        }
+      } catch {}
+    })();
+  </script>
 </body>
 </html>
